@@ -7,13 +7,6 @@ export const FilmeCard = ({
 }) => {
   return (
     <div className="movie-card glass glss-hover">
-      {/* <div className="movie-poster-wrapper">
-        <img
-          src={urlPoster}
-          alt={`Pôster do filme ${titulo}`}
-          className="movie-poster"
-        />
-      </div> */}
       <div className="movie-poster-wrapper">
         {urlPoster ? (
           <img
