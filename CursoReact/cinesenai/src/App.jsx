@@ -1,5 +1,6 @@
 import { NavBar } from "./components/NavBar";
 import { Home } from "./pages/Home";
+//import { Teste } from "./components/Teste";
 
 function App() {
   return (
