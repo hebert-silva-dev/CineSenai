@@ -1,6 +1,7 @@
 import { useEffect , useState } from "react";
 import "./Home.css";
 import { FilmeCard } from "../components/FilmeCard";
+import { api } from "../services/api";
 
 const GENERO_LABELS = {
   ANIME: "Anime",
@@ -20,17 +21,34 @@ const GENERO_LABELS = {
 };
 
 export const Home = () => {
+
   const [search, setSeach] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
   const [filmes, setFilmes] = useState([]);
+  const carregarFilmes = async () => {
+    setLoading(true);
+    setErro('');
 
-  useEffect(() => {
-    fetch("/api/filmes")
-    .then((resposta) => resposta.json())
-    .then((dados) => setFilmes(dados));
-  }, []);
+    try{
+      const data = await api.filmes.listar();
+      setFilmes(data);
+    } 
+    catch (err) {
+      setErro('Erro ao carregar catálogo de filmes.');
+    }
+    finally{
+      setLoading(false);
+    }
+  };
+
+  useEffect(
+    () => {carregarFilmes()}, []
+  );
+
+  const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState('');
 
   const featuredMovies = filmes.slice(0, 5);
   const featuredMovie = featuredMovies[activeIndex];
