@@ -1,7 +1,8 @@
-import { useEffect , useState } from "react";
+import { useEffect, useState } from "react";
 import "./Home.css";
 import { FilmeCard } from "../components/FilmeCard";
 import { api } from "../services/api";
+import { Link } from "react-router-dom";
 
 const GENERO_LABELS = {
   ANIME: "Anime",
@@ -21,34 +22,31 @@ const GENERO_LABELS = {
 };
 
 export const Home = () => {
-
   const [search, setSeach] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState("");
+
   const [filmes, setFilmes] = useState([]);
   const carregarFilmes = async () => {
     setLoading(true);
-    setErro('');
+    setErro("");
 
-    try{
+    try {
       const data = await api.filmes.listar();
       setFilmes(data);
-    } 
-    catch (err) {
-      setErro('Erro ao carregar catálogo de filmes.');
-    }
-    finally{
+    } catch (err) {
+      setErro("Erro ao carregar catálogo de filmes.");
+    } finally {
       setLoading(false);
     }
   };
 
-  useEffect(
-    () => {carregarFilmes()}, []
-  );
-
-  const [loading, setLoading] = useState(true);
-  const [erro, setErro] = useState('');
+  useEffect(() => {
+    carregarFilmes();
+  }, []);
 
   const featuredMovies = filmes.slice(0, 5);
   const featuredMovie = featuredMovies[activeIndex];
@@ -98,12 +96,12 @@ export const Home = () => {
                   {GENERO_LABELS[featuredMovie.genero] || featuredMovie.genero}
                 </span>
 
-                <a
-                  href={`/sessoes?filmeId=${featuredMovie.id}`}
+                <Link
+                  to={`/sessoes?filmeId=${featuredMovie.id}`}
                   className="btn btn-primary featured-cta"
                 >
                   Ver Sessoções
-                </a>
+                </Link>
               </div>
             </div>
 
@@ -155,9 +153,16 @@ export const Home = () => {
             </select>
 
             {(search !== "" || selectedGenre !== "") && (
-              <button className="btn btn-secundary" onClick={() => {setSeach(""); setSelectedGenre("")}}>Limpar</button>
+              <button
+                className="btn btn-secundary"
+                onClick={() => {
+                  setSeach("");
+                  setSelectedGenre("");
+                }}
+              >
+                Limpar
+              </button>
             )}
-
           </div>
         </div>
       </div>
@@ -167,7 +172,17 @@ export const Home = () => {
         {filteredFilmes.length === 1 ? "filme" : "filmes"} em cartaz.
       </p>
 
-      {filteredFilmes.length > 0 ? (
+      {loading ? (
+        <div className="home-loading">Carregando filmes...</div>
+      ) : erro ? (
+        <div className="glass home-empty">
+          <h3 className="home-empty-title">Ops!</h3>
+          <p className="home-empty-text">{erro}</p>
+          <button className="btn btn-primary" onClick={carregarFilmes}>
+            Tentar de novo
+          </button>
+        </div>
+      ) : filteredFilmes.length > 0 ? (
         <div className="movie-grid">
           {filteredFilmes.map((filme) => (
             <FilmeCard
