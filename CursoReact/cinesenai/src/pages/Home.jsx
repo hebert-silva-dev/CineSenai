@@ -3,23 +3,7 @@ import "./Home.css";
 import { FilmeCard } from "../components/FilmeCard";
 import { api } from "../services/api";
 import { Link } from "react-router-dom";
-
-const GENERO_LABELS = {
-  ANIME: "Anime",
-  COMEDIA: "Comédia",
-  DRAMA: "Drama",
-  TERROR: "Terror",
-  ROMANCE: "Romance",
-  FICCAO_CIENTIFICA: "Ficção Científica",
-  ANIMACAO: "Animação",
-  DOCUMENTARIO: "Documentário",
-  SUSPENSE: "Suspense",
-  DORAMA: "Dorama",
-  ESPORTE: "Esporte",
-  CULT: "Cult",
-  AVENTURA: "Aventura",
-  MUSICAL: "Musical",
-};
+import GENERO_LABELS from "./DetalheFilme"
 
 export const Home = () => {
   const [search, setSeach] = useState("");
@@ -38,6 +22,7 @@ export const Home = () => {
       const data = await api.filmes.listar();
       setFilmes(data);
     } catch (err) {
+      console.log(err);
       setErro("Erro ao carregar catálogo de filmes.");
     } finally {
       setLoading(false);
@@ -187,6 +172,7 @@ export const Home = () => {
           {filteredFilmes.map((filme) => (
             <FilmeCard
               key={filme.id}
+              id={filme.id}
               titulo={filme.titulo}
               genero={GENERO_LABELS[filme.genero] || filme.genero}
               duracaoMinutos={filme.duracaoMinutos}
