@@ -1,9 +1,17 @@
+import { useAuth } from "../context/AuthContext";
 import "./NavBar.css";
-import { Link , useLocation } from "react-router-dom";
+import { Link , NavLink , useNavigate , useLocation } from "react-router-dom";
 
 export const NavBar = () => {
 const location = useLocation();
 const isActive = (path) => (location.pathname === path ? 'active' : '')
+
+const {user , logout} = useAuth();
+const navigate = useNavigate();
+const sair = () => {
+  logout();
+  navigate('/login');
+}
 
   return (
     <nav className="navbar glass">
@@ -27,11 +35,22 @@ const isActive = (path) => (location.pathname === path ? 'active' : '')
           <Link to="/sessoes" className={`nav-link ${isActive("/sessoes")}`}>
             Sessões
           </Link>
+          {user && <NavLink to="/minhas-reservas" className="nav-link">Minhas Reservas</NavLink>}
+          {user && user.cargo === 'ADMIN' && <NavLink to="/admin" className="nav-link">Painel Admin</NavLink>}
         </div>
         <div className="navbar-auth">
-          <Link to="/login" className="navbar-login-btn">
+          {user ? (
+            <div className="navbar-user-info">
+              <div className="navbar-user-badge">
+                <span className="navbar-user-name">{user.nome}</span>
+                <span className="navbar-user-role">{user.cargo}</span>
+              </div>
+              <button onClick={sair} className="navbar-logout-btn">Sair</button>
+            </div>
+          ) : (<Link to="/login" className="navbar-login-btn">
             Entrar
-          </Link>
+          </Link>)}
+          
         </div>
       </div>
     </nav>
