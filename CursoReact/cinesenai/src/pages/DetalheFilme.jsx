@@ -4,7 +4,7 @@ import { api } from '../services/api';
 import './DetalheFilme.css';
 
 // 📋 copie aqui o GENERO_LABELS do Home.jsx
-const GENERO_LABELS = {
+export const GENERO_LABELS = {
   ANIME: "Anime",
   COMEDIA: "Comédia",
   DRAMA: "Drama",

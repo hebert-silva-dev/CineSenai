@@ -3,7 +3,7 @@ import "./Home.css";
 import { FilmeCard } from "../components/FilmeCard";
 import { api } from "../services/api";
 import { Link } from "react-router-dom";
-import GENERO_LABELS from "./DetalheFilme"
+import { GENERO_LABELS } from "./DetalheFilme"
 
 export const Home = () => {
   const [search, setSeach] = useState("");
@@ -43,7 +43,7 @@ export const Home = () => {
         filme.descricao.toLowerCase().includes(search.toLowerCase()));
 
     const matcheGenre =
-      selectedGenre === "" || filme.genero === setSelectedGenre;
+      selectedGenre === "" || filme.genero === selectedGenre; 
 
     return matchesSearch && matcheGenre;
   });
@@ -132,7 +132,7 @@ export const Home = () => {
               <option value="">Todos os Generos</option>
               {Object.entries(GENERO_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {label} {console.log(value)}
                 </option>
               ))}
             </select>
