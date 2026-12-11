@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { api } from "../services/api";
-import { Link , useNavigate , useSearchParams } from "react-router-dom";
-import { formatarData, formatarPreco , formatarHora } from "../utils/formatar";
-import "./Sessoes.css"
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { formatarData, formatarPreco, formatarHora } from "../utils/formatar";
+import "./Sessoes.css";
 
 //Criação de componentes
 export const Sessoes = () => {
   //Captura todas as variaveis que estao na rota http ex: .../sessoes?filmeId=1
   //variavel resposavel por guardar o id do filme filmeId=1
-  const [seaarchParams] = useSearchParams();
-  const filmeId = seaarchParams.get("filmeId");
+  const [searchParams] = useSearchParams();
+  const filmeId = searchParams.get("filmeId");
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
   //Carregar dados da pagina
   const [sessoes, setSessoes] = useState([]);
 
@@ -21,11 +22,22 @@ export const Sessoes = () => {
       setSessoes(data);
     } catch (err) {
       console.error(err);
+    } finally {
+      setLoading(false);
     }
   };
+
   useEffect(() => {
     carregarSessoes();
-  }, []);
+  }, [filmeId]);
+
+  if (!filmeId)
+    return (
+      <p className="container">
+        Escolha um filme no catálogo para ver as sessões.
+      </p>
+    );
+  if (loading) return <p className="container">Carregando sessões...</p>;
 
   return (
     <div className="container">

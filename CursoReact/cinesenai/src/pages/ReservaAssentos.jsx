@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { api } from "../services/api"
-import { formatarData , formatarHora , formatarPreco } from "../utils/formatar";
+import { api } from "../services/api";
+import { formatarData, formatarHora, formatarPreco } from "../utils/formatar";
 import { agruparPorFileira } from "../utils/assentos";
 import "./ReservaAssentos.css";
 
@@ -11,14 +11,19 @@ export const ReservaAssentos = () => {
 
   const [sessao, setSessao] = useState(null);
   const [assentos, setAssentos] = useState([]);
-  
-  const [selecionados , setSelecionados] = useState([]);
+
+  const [selecionados, setSelecionados] = useState([]);
+
+  const total = selecionados.length * sessao.preco;
+  const escolhidos = assentos.filter((assento) =>
+    selecionados.includes(assento.id),
+  );
 
   const clicarAssento = (assentos) => {
     if (selecionados.includes(assentos.id)) {
-        setSelecionados(selecionados.filter((id) => id !== assentos.id));
-    } else{
-        setSelecionados([ ...selecionados , assentos.id ]);
+      setSelecionados(selecionados.filter((id) => id !== assentos.id));
+    } else {
+      setSelecionados([...selecionados, assentos.id]);
     }
   };
 
@@ -26,7 +31,7 @@ export const ReservaAssentos = () => {
     if (!assento.disponivel) return "seat occupied";
     if (selecionados.includes(assento.id)) return "seat selected";
     return "set available";
-  }
+  };
 
   const carregar = async () => {
     try {
@@ -44,6 +49,16 @@ export const ReservaAssentos = () => {
 
   const fileiras = agruparPorFileira(assentos);
 
+  const reservar = async () => {
+    try {
+      await api.reservar.criar(sessaoId, selecionados);
+      alert("Reserva realizada!\nBom filme.");
+      navigate("/minhas-reservas");
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   return (
     <div className="container">
       <div className="glass sessao-info-bar">
@@ -53,13 +68,26 @@ export const ReservaAssentos = () => {
         <div className="sessao-info">
           <h2 className="sessao-film-title">{sessao.filme.titulo}</h2>
           <div className="sessao-meta">
-            <span><strong>Sala:</strong> {sessao.sala.nome}</span>
-            <span><strong>Data:</strong> {formatarData(sessao.inicio)}</span>
-            <span><strong>Horário:</strong> {formatarHora(sessao.inicio)}</span>
-            <span><strong>Ingresso:</strong> {formatarPreco(sessao.preco)}</span>
+            <span>
+              <strong>Sala:</strong> {sessao.sala.nome}
+            </span>
+            <span>
+              <strong>Data:</strong> {formatarData(sessao.inicio)}
+            </span>
+            <span>
+              <strong>Horário:</strong> {formatarHora(sessao.inicio)}
+            </span>
+            <span>
+              <strong>Ingresso:</strong> {formatarPreco(sessao.preco)}
+            </span>
           </div>
         </div>
-        <button onClick={() => navigate(-1)} className="btn btn-secondary sessao-back-btn">Voltar</button>
+        <button
+          onClick={() => navigate(-1)}
+          className="btn btn-secondary sessao-back-btn"
+        >
+          Voltar
+        </button>
       </div>
 
       <div className="reserva-layout">
@@ -87,11 +115,53 @@ export const ReservaAssentos = () => {
           </div>
         </div>
 
-        {/* 📋 o resumo do passo 5 vai aqui */}
+        <div className="glass reserva-summary">
+          <h3 className="summary-title">Resumo do Pedido</h3>
+
+          <div className="summary-rows">
+            <div className="summary-row">
+              <span className="summary-label">Filme:</span>
+              <span className="summary-value-title">{sessao.filme.titulo}</span>
+            </div>
+            <div className="summary-row">
+              <span className="summary-label">Preço unitário:</span>
+              <span>{formatarPreco(sessao.preco)}</span>
+            </div>
+            <div className="summary-seats-row">
+              <span className="summary-label">Poltronas:</span>
+              <span className="summary-seats">
+                {escolhidos.length === 0 && (
+                  <span className="summary-no-seats">Nenhuma</span>
+                )}
+                {escolhidos.map((assento) => (
+                  <span
+                    key={assento.id}
+                    className="badge badge-primary summary-seat-badge"
+                  >
+                    {assento.fileira}
+                    {assento.numero}
+                  </span>
+                ))}
+              </span>
+            </div>
+          </div>
+
+          <div className="summary-total">
+            <span className="summary-total-label">Valor Total:</span>
+            <span className="summary-total-amount">{formatarPreco(total)}</span>
+          </div>
+
+          <button
+            onClick={reservar}
+            className="btn btn-primary summary-book-btn"
+            disabled={selecionados.length === 0}
+          >
+            Confirmar {selecionados.length} ingresso(s)
+          </button>
+        </div>
       </div>
     </div>
   );
 };
 
 export default ReservaAssentos;
-

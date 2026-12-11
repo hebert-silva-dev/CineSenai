@@ -80,66 +80,64 @@ export const api = {
         body: formData,
       });
     },
-
     removerImagem: (id) => {
       (`/api/filmes/${id}/imagem`, { method: "DELETE" });
     },
+  },
 
-    salas: {
-      listar: () => request("/api/salas"),
+  salas: {
+    listar: () => request("/api/salas"),
 
-      buscarPorId: (id) => request(`/api/salas/${id}`),
+    buscarPorId: (id) => request(`/api/salas/${id}`),
 
-      criar: (sala) =>
-        request("/api/salas", { method: "POST", body: JSON.stringify(sala) }),
+    criar: (sala) =>
+      request("/api/salas", { method: "POST", body: JSON.stringify(sala) }),
 
-      deletar: (id) => request(`/api/salas/${id}`, { method: "DELETE" }),
-    },
+    deletar: (id) => request(`/api/salas/${id}`, { method: "DELETE" }),
+  },
 
-    sessoes: {
-      //ListarPorFilme, listarPorData e listarAssentos      QUERY PARAMETERS
-      listarPorFilme: (filmeId) => request(`/api/sessoes?filmeId=${filmeId}`),
-      listarPorDada: (data) => request(`/api/sessoes?data=${data}`),
-      listarAssentos: (id) => request(`/api/sessoes/${id}/assentos`),
+  sessoes: {
+    //ListarPorFilme, listarPorData e listarAssentos      QUERY PARAMETERS
+    listarPorFilmes: (filmeId) => request(`/api/sessoes?filmeId=${filmeId}`),
+    listarPorDada: (data) => request(`/api/sessoes?data=${data}`),
+    listarAssentos: (id) => request(`/api/sessoes/${id}/assentos`),
 
-      //criar, buscarPorId e deletar
-      criarSessoes: (sessoes) =>
-        request(`/api/sessoes`, {
-          method: "POST",
-          body: JSON.stringify(sessoes),
-        }),
-      buscarPorId: (idSessao) => request(`/api/sessoes/${idSessao}`),
-      deletarSessao: (idSessao) =>
-        request(`/api/sessoes/${idSessao}`, { method: "DELETE" }),
-    },
+    //criar, buscarPorId e deletar
+    criarSessoes: (sessoes) =>
+      request(`/api/sessoes`, {
+        method: "POST",
+        body: JSON.stringify(sessoes),
+      }),
+    buscarPorId: (idSessao) => request(`/api/sessoes/${idSessao}`),
+    deletarSessao: (idSessao) =>
+      request(`/api/sessoes/${idSessao}`, { method: "DELETE" }),
+  },
 
-    avaliacoes: {
-      listarAvaliscoes: (idFilme) =>
-        request(`/api/filmes/${idFilme}/avaliacao`),
-      criarAvaliacao: (idFilme, avaliacao) =>
-        request(`/api/filme/${idFilme}/avaliacao`, {
-          method: "POST",
-          body: JSON.stringify(avaliacao),
-        }),
-    },
+  avaliacoes: {
+    listarAvaliscoes: (idFilme) => request(`/api/filmes/${idFilme}/avaliacao`),
+    criarAvaliacao: (idFilme, avaliacao) =>
+      request(`/api/filme/${idFilme}/avaliacao`, {
+        method: "POST",
+        body: JSON.stringify(avaliacao),
+      }),
+  },
 
-    admin: {
-      listarReservas: () => request(`/api/admin/reservas`),
-      gerarRelatorio: () => request(`/api/admin/relatorios`),
-      promoverUsuario: (idUsuario) =>
-        request(`/api/admin/usuarios/${idUsuario}/promover`, {
-          method: "PATCH",
-        }),
-    },
+  admin: {
+    listarReservas: () => request(`/api/admin/reservas`),
+    gerarRelatorio: () => request(`/api/admin/relatorios`),
+    promoverUsuario: (idUsuario) =>
+      request(`/api/admin/usuarios/${idUsuario}/promover`, {
+        method: "PATCH",
+      }),
+  },
 
-    reservas: {
-      listarMinhas: () => request("/api/reservas/minhas"),
-      cancelar: (id) => request(`/api/reservas/${id}`, { method: "DELETE" }),
-      criarReservas: (sessaoId, assentoIds) =>
-        request(`/api/reservas/`, {
-          method: "POST",
-          body: JSON.stringify({ sessaoId, assentoIds }),
-        }),
-    },
+  reservas: {
+    listarMinhas: () => request("/api/reservas/minhas"),
+    cancelar: (id) => request(`/api/reservas/${id}`, { method: "DELETE" }),
+    criarReservas: (sessaoId, assentoIds) =>
+      request(`/api/reservas/`, {
+        method: "POST",
+        body: JSON.stringify({ sessaoId, assentoIds }),
+      }),
   },
 };
