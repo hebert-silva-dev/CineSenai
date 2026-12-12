@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://URL-DA-SUA-API/api/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
