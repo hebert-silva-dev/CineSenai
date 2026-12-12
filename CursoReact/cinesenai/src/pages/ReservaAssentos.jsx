@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { api } from "../services/api";
-import { formatarData, formatarHora, formatarPreco } from "../utils/formatar";
-import { agruparPorFileira } from "../utils/assentos";
-import "./ReservaAssentos.css";
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { api } from '../services/api';
+import { formatarData, formatarHora, formatarPreco } from '../utils/formatar';
+import { agruparPorFileira } from '../utils/assentos';
+import './ReservaAssentos.css';
 
 export const ReservaAssentos = () => {
   const { sessaoId } = useParams();
@@ -12,7 +12,7 @@ export const ReservaAssentos = () => {
   const [sessao, setSessao] = useState(null);
   const [assentos, setAssentos] = useState([]);
 
-   const carregar = async () => {
+  const carregar = async () => {
     try {
       setSessao(await api.sessoes.buscarPorId(sessaoId));
       setAssentos(await api.sessoes.listarAssentos(sessaoId));
@@ -27,23 +27,23 @@ export const ReservaAssentos = () => {
 
   const [selecionados, setSelecionados] = useState([]);
 
-  const clicarAssento = (assentos) => {
-    if (selecionados.includes(assentos.id)) {
-      setSelecionados(selecionados.filter((id) => id !== assentos.id));
+  const clicarAssento = (assento) => {
+    if (selecionados.includes(assento.id)) {
+      setSelecionados(selecionados.filter((id) => id !== assento.id));
     } else {
-      setSelecionados([...selecionados, assentos.id]);
+      setSelecionados([...selecionados, assento.id]);
     }
   };
 
   const classeDoAssento = (assento) => {
-    if (!assento.disponivel) return "seat occupied";
-    if (selecionados.includes(assento.id)) return "seat selected";
-    return "set available";
+    if (!assento.disponivel) return 'seat occupied';
+    if (selecionados.includes(assento.id)) return 'seat selected';
+    return 'seat available';
   };
 
   const reservar = async () => {
     try {
-      await api.reservas.criarReservas(sessaoId, selecionados);
+      await api.reservas.criar(sessaoId, selecionados);
       alert('Reserva realizada! Bom filme.');
       navigate('/minhas-reservas');
     } catch (err) {
@@ -55,11 +55,9 @@ export const ReservaAssentos = () => {
 
   const fileiras = agruparPorFileira(assentos);
   const total = selecionados.length * sessao.preco;
-  const escolhidos = assentos.filter((assento) =>
-    selecionados.includes(assento.id),
-  );
+  const escolhidos = assentos.filter((assento) => selecionados.includes(assento.id));
 
- return (
+  return (
     <div className="container">
       <div className="glass sessao-info-bar">
         <div className="sessao-thumb">
