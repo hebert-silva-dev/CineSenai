@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { api } from '../services/api';
-import { formatarData, formatarHora, formatarPreco } from '../utils/formatar';
-import { agruparPorFileira } from '../utils/assentos';
-import './ReservaAssentos.css';
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { api } from "../services/api";
+import { formatarData, formatarHora, formatarPreco } from "../utils/formatar";
+import { agruparPorFileira } from "../utils/assentos";
+import "./ReservaAssentos.css";
 
 export const ReservaAssentos = () => {
   const { sessaoId } = useParams();
@@ -12,7 +12,7 @@ export const ReservaAssentos = () => {
   const [sessao, setSessao] = useState(null);
   const [assentos, setAssentos] = useState([]);
 
-  const carregar = async () => {
+   const carregar = async () => {
     try {
       setSessao(await api.sessoes.buscarPorId(sessaoId));
       setAssentos(await api.sessoes.listarAssentos(sessaoId));
@@ -36,14 +36,14 @@ export const ReservaAssentos = () => {
   };
 
   const classeDoAssento = (assento) => {
-    if (!assento.disponivel) return 'seat occupied';
-    if (selecionados.includes(assento.id)) return 'seat selected';
-    return 'seat available';
+    if (!assento.disponivel) return "seat occupied";
+    if (selecionados.includes(assento.id)) return "seat selected";
+    return "seat available";
   };
 
   const reservar = async () => {
     try {
-      await api.reservas.criar(sessaoId, selecionados);
+      await api.reservas.criarReservas(sessaoId, selecionados);
       alert('Reserva realizada! Bom filme.');
       navigate('/minhas-reservas');
     } catch (err) {
@@ -55,7 +55,9 @@ export const ReservaAssentos = () => {
 
   const fileiras = agruparPorFileira(assentos);
   const total = selecionados.length * sessao.preco;
-  const escolhidos = assentos.filter((assento) => selecionados.includes(assento.id));
+  const escolhidos = assentos.filter((assento) =>
+    selecionados.includes(assento.id),
+  );
 
   return (
     <div className="container">
@@ -66,13 +68,26 @@ export const ReservaAssentos = () => {
         <div className="sessao-info">
           <h2 className="sessao-film-title">{sessao.filme.titulo}</h2>
           <div className="sessao-meta">
-            <span><strong>Sala:</strong> {sessao.sala.nome}</span>
-            <span><strong>Data:</strong> {formatarData(sessao.inicio)}</span>
-            <span><strong>Horário:</strong> {formatarHora(sessao.inicio)}</span>
-            <span><strong>Ingresso:</strong> {formatarPreco(sessao.preco)}</span>
+            <span>
+              <strong>Sala:</strong> {sessao.sala.nome}
+            </span>
+            <span>
+              <strong>Data:</strong> {formatarData(sessao.inicio)}
+            </span>
+            <span>
+              <strong>Horário:</strong> {formatarHora(sessao.inicio)}
+            </span>
+            <span>
+              <strong>Ingresso:</strong> {formatarPreco(sessao.preco)}
+            </span>
           </div>
         </div>
-        <button onClick={() => navigate(-1)} className="btn btn-secondary sessao-back-btn">Voltar</button>
+        <button
+          onClick={() => navigate(-1)}
+          className="btn btn-secondary sessao-back-btn"
+        >
+          Voltar
+        </button>
       </div>
 
       <div className="reserva-layout">
@@ -115,10 +130,16 @@ export const ReservaAssentos = () => {
             <div className="summary-seats-row">
               <span className="summary-label">Poltronas:</span>
               <span className="summary-seats">
-                {escolhidos.length === 0 && <span className="summary-no-seats">Nenhuma</span>}
+                {escolhidos.length === 0 && (
+                  <span className="summary-no-seats">Nenhuma</span>
+                )}
                 {escolhidos.map((assento) => (
-                  <span key={assento.id} className="badge badge-primary summary-seat-badge">
-                    {assento.fileira}{assento.numero}
+                  <span
+                    key={assento.id}
+                    className="badge badge-primary summary-seat-badge"
+                  >
+                    {assento.fileira}
+                    {assento.numero}
                   </span>
                 ))}
               </span>
@@ -130,7 +151,11 @@ export const ReservaAssentos = () => {
             <span className="summary-total-amount">{formatarPreco(total)}</span>
           </div>
 
-          <button onClick={reservar} className="btn btn-primary summary-book-btn" disabled={selecionados.length === 0}>
+          <button
+            onClick={reservar}
+            className="btn btn-primary summary-book-btn"
+            disabled={selecionados.length === 0}
+          >
             Confirmar {selecionados.length} ingresso(s)
           </button>
         </div>
